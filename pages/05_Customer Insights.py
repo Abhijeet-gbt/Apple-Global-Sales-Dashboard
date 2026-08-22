@@ -3,6 +3,8 @@ import seaborn as sns
 import matplotlib.pyplot as plt
 import streamlit as st
 from utils.data_loader import load_data
+import plotly.express as px 
+import time
 
 df = load_data()
 country = st.selectbox("Select Country",sorted(df["country"].unique()))
@@ -19,33 +21,46 @@ relation_dis_units_sold = (
     .reset_index()
 )
 
-st.write(relation_dis_units_sold)
+if st.button("Show Data of it"):
+    with st.spinner("Wait 😊💌"):
+        time.sleep(3)
+        st.write(relation_dis_units_sold)
 
 
-fig,ax = plt.subplots(1,2,figsize = (16,8))
+fig = px.bar(
+    product_sale_by_country,
+    x="category",
+    y="units_sold",
+    color="category",
+    text_auto=True,
+    title=f"Units Sold in {country}"
+)
 
-sns.barplot(product_sale_by_country,x = "category",y = "units_sold",edgecolor = "black",ax=ax[0])
-ax[0].set_title(f"Product Sales In {country} country")
-ax[0].set_xlabel(f"Category")
-ax[0].set_ylabel(f"Units Sold")
-
-sns.scatterplot(relation_dis_units_sold,x="units_sold",y="discount_pct",ax=ax[1],hue="category")
-ax[1].set_title(f"Relation Between Discount(%) and Units Sold(📦) of {country} country")
-ax[1].set_xlabel(f"Units Sold")
-ax[1].set_ylabel(f"Discount %")
-
-for _,row in relation_dis_units_sold.iterrows():
-    ax[1].annotate(
-        row["category"],
-        xy = (row["units_sold"],row["discount_pct"]),
-        xytext = (5,5),
-        textcoords= "offset points",
-        fontsize = 8
-    )
+fig.update_layout(
+    template="plotly_white",
+    showlegend=False
+)
 
 plt.tight_layout()
+st.plotly_chart(fig, use_container_width=True)
 
-st.pyplot(fig)
+fig = px.scatter(
+    relation_dis_units_sold,
+    x="units_sold",
+    y="discount_pct",
+    color="category",
+    size="units_sold",
+    hover_name="category",
+    title="Discount vs Units Sold"
+)
+
+fig.update_layout(
+    template="plotly_white"
+)
+plt.tight_layout()
+st.plotly_chart(fig, use_container_width=True)
+
+
 
 
 

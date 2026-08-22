@@ -2,6 +2,8 @@ import streamlit as st
 import pandas as pd 
 import seaborn as sns 
 import matplotlib.pyplot as plt
+import time
+import plotly.express as px 
 from utils.data_loader import load_data
 
 df = load_data()
@@ -14,17 +16,25 @@ filtered_df = (
     df[df["country"] == country].groupby("city")["revenue_usd"].sum().sort_values(ascending = False).head(5).reset_index()
 )
 
-fig,ax = plt.subplots(figsize = (10,8))
+fig = px.bar(
+    filtered_df,
+    x="city",
+    y="revenue_usd",
+    title="Revenue by City",
+    text_auto=True,
+    color="revenue_usd",
+    color_continuous_scale="Blues"
+)
 
-sns.barplot(data=filtered_df,y = "revenue_usd",
-            x = "city",
-            ax = ax,edgecolor = "black"
-            )
-plt.xlabel(f"City")
-plt.ylabel(f"USD Revenue")
-ax.set_title(f"Top 5 Cities by USD Revenue of {country} country")
-plt.xticks(rotation = 45)
-plt.tight_layout()
-st.pyplot(fig,ax)
+fig.update_layout(
+    template="plotly_white",
+    xaxis_title="City",
+    yaxis_title="Revenue (USD)"
+)
 
-st.write(filtered_df)
+st.plotly_chart(fig, use_container_width=True)
+
+if st.button("Show Data"):
+    with st.spinner("Showing Data"):
+        time.sleep(2)
+    st.write(filtered_df)
