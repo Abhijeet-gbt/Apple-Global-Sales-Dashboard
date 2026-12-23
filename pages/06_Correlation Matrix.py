@@ -11,7 +11,7 @@ st.title("Correlation Matrix ")
 df = load_data()
 
 numerical_only = df.select_dtypes(include=["number"])
-numerical_only = numerical_only.corr().abs()
+numerical_only = numerical_only.corr()
 
 fig = px.imshow(numerical_only,
           text_auto=".2f",
