@@ -5,6 +5,6 @@ import streamlit as st
 def load_data():
     df = pd.read_csv("apple_global_sales_dataset.csv")
     df["sale_date"] = pd.to_datetime(df["sale_date"])
-    df["customer_rating"].fillna(df["customer_rating"].median(), inplace=True)
+    df["customer_rating"] = df["customer_rating"].fillna(df["customer_rating"].median())
     return df
 
